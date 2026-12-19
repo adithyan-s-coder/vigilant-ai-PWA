@@ -1,0 +1,3 @@
+# Ensure GitHub Languages accurately reflects project code (excludes vendored Chart.js bundle)
+frontend/js/chart.umd.min.js linguist-vendored
+database/*.sql linguist-detectable

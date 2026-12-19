@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — VIGILANT AI Engine</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=31">
+<link rel="stylesheet" href="css/style.css?v=30">
+<link rel="stylesheet" href="css/responsive.css?v=30">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css?v=30">
+</head>
+<body>
+<div class="login-wrap">
+  <div class="login-card">
+    <div class="login-brand-row">
+      <div class="login-mark"><i class="fa-solid fa-wave-square"></i></div>
+      <div class="login-eyebrow">Predictive Maintenance Platform</div>
+    </div>
+
+    <div class="login-logo">
+      <span class="logo-primary">VIGILANT AI</span>
+      <span class="logo-accent"><span class="engine-dot" aria-hidden="true"></span>Engine</span>
+    </div>
+    <div class="login-tag" id="login-subtitle">Sign in to monitor machine health, risk, and optimal intervention windows.</div>
+
+    <div class="err-box" id="login-error"></div>
+    <div class="ok-box" id="login-success"></div>
+
+    <form id="login-form">
+      <div class="form-group">
+        <label for="email">Email address</label>
+        <input class="form-control login-input" type="email" id="email" placeholder="Enter your email address" autocomplete="email" required>
+      </div>
+      <div class="form-group" style="margin-bottom:22px">
+        <div class="field-label-row">
+          <label for="password" style="margin-bottom:0">Password</label>
+          <button type="button" class="forgot-btn" id="forgot-pw-btn">Forgot password?</button>
+        </div>
+        <div class="pw-input-wrap">
+          <input class="form-control login-input pw-input" type="password" id="password" placeholder="Enter your password" autocomplete="current-password" required>
+          <button type="button" class="pw-toggle" id="toggle-pw" aria-label="Show password" title="Show password">
+            <svg class="eye-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/>
+              <circle cx="12" cy="12" r="2.8"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block btn-signin" type="submit" id="login-btn">
+        <span class="btn-label">Sign In</span>
+      </button>
+      <div style="text-align:center;margin-top:14px;font-size:12.5px;color:var(--smoke)">
+        New here? <button type="button" class="forgot-btn" id="show-register-btn" style="color:#FFFFFF">Create an account</button>
+      </div>
+    </form>
+
+    <form id="register-form" style="display:none">
+      <div class="form-group">
+        <label for="reg-name">Full name</label>
+        <input class="form-control login-input" type="text" id="reg-name" placeholder="Enter your name" autocomplete="name" pattern=".*\S+.*" required>
+      </div>
+      <div class="form-group">
+        <label for="reg-email">Email address</label>
+        <input class="form-control login-input" type="email" id="reg-email" placeholder="Enter your email address" autocomplete="email" required>
+      </div>
+      <div class="form-group" style="margin-bottom:22px">
+        <label for="reg-password">Password</label>
+        <div class="pw-input-wrap">
+          <input class="form-control login-input pw-input" type="password" id="reg-password" placeholder="Enter your password" autocomplete="new-password" minlength="8" required>
+          <button type="button" class="pw-toggle" id="toggle-reg-pw" aria-label="Show password" title="Show password">
+            <svg class="eye-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/>
+              <circle cx="12" cy="12" r="2.8"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-block btn-signin" type="submit" id="register-btn">
+        <span class="btn-label">Create Account</span>
+      </button>
+      <div style="text-align:center;margin-top:14px;font-size:12.5px;color:var(--smoke)">
+        Already have an account? <button type="button" class="forgot-btn" id="back-from-reg-btn" style="color:#FFFFFF">Back to Sign In</button>
+      </div>
+    </form>
+
+    <form id="forgot-form" style="display:none">
+      <div class="form-group" style="margin-bottom:20px">
+        <label for="reset-email">Account email address</label>
+        <input class="form-control login-input" type="email" id="reset-email" placeholder="Enter your email address" autocomplete="email" required>
+      </div>
+      <button class="btn btn-primary btn-block btn-signin" type="submit" id="reset-btn">
+        <span class="btn-label">Request Password Reset</span>
+      </button>
+      <div style="text-align:center;margin-top:14px">
+        <button type="button" class="forgot-btn" id="back-to-login-btn">Back to Sign In</button>
+      </div>
+    </form>
+
+    <div class="login-footer-note">
+      Authorized operations access · All predictions and costs are estimates.
+    </div>
+  </div>
+</div>
+<script src="js/api.js?v=30"></script>
+<script src="js/auth.js?v=30"></script>
+<script>initLoginPage();</script>
+</body>
+</html>
