@@ -98,14 +98,14 @@
     banner.id = "pwa-install-banner";
     banner.className = "pwa-install-banner" + (mode === "ios" ? " pwa-ios-hint" : "");
     banner.setAttribute("role", "dialog");
-    banner.setAttribute("aria-label", "Install VIGILANT-AI app");
+    banner.setAttribute("aria-label", "Install VIGILANT AI app");
     if (mode === "ios") {
       banner.innerHTML = `
         <div class="pwa-install-icon">
-          <img src="/icons/icon-192.png" alt="VIGILANT-AI" width="40" height="40">
+          <img src="/icons/icon-192.png" alt="VIGILANT AI" width="40" height="40">
         </div>
         <div class="pwa-install-copy">
-          <div class="pwa-install-title">Install VIGILANT-AI</div>
+          <div class="pwa-install-title">Install VIGILANT AI</div>
           <div class="pwa-install-sub">Tap Share, then Add to Home Screen</div>
         </div>
         <button type="button" class="pwa-install-close" id="pwa-install-close" aria-label="Dismiss install hint">
@@ -115,10 +115,10 @@
     } else {
       banner.innerHTML = `
         <div class="pwa-install-icon">
-          <img src="/icons/icon-192.png" alt="VIGILANT-AI" width="44" height="44">
+          <img src="/icons/icon-192.png" alt="VIGILANT AI" width="44" height="44">
         </div>
         <div class="pwa-install-copy">
-          <div class="pwa-install-title">Install VIGILANT-AI</div>
+          <div class="pwa-install-title">Install VIGILANT AI</div>
           <div class="pwa-install-sub">Full-screen app experience, fast loading &amp; offline access.</div>
         </div>
         <button type="button" class="pwa-install-cta" id="pwa-install-cta">Install App</button>
@@ -196,7 +196,7 @@
         removeInstallBanner();
         syncInstallButtons();
         if (choice && choice.outcome === "accepted") {
-          toast("Installing VIGILANT-AI to your device...");
+          toast("Installing VIGILANT AI to your device...");
         } else {
           markDismissed();
         }
@@ -319,7 +319,7 @@
     removeInstallBanner();
     markStandaloneClass();
     syncInstallButtons();
-    toast("VIGILANT-AI installed on your device!");
+    toast("VIGILANT AI installed on your device!");
   });
 
   window.addEventListener("online", () => updateNetworkBanner(true));

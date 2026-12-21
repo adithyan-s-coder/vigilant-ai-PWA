@@ -290,10 +290,10 @@ html, body{
   align-items:center;
   gap:0.7rem;
   padding:0.7rem 0.75rem;
-  background:rgba(11,27,58,0.97);
-  border:1px solid rgba(96,165,250,.45);
+  background:rgba(16,17,21,0.97);
+  border:1px solid rgba(200,16,46,.55);
   border-radius:14px;
-  box-shadow:0 16px 40px rgba(0,0,0,.78);
+  box-shadow:0 16px 40px rgba(0,0,0,.82);
   backdrop-filter:blur(12px);
   -webkit-backdrop-filter:blur(12px);
   animation:fadeSlideUp .24s ease;
@@ -397,8 +397,8 @@ html, body{
   justify-content:space-between;
   gap:0.75rem;
   padding:0.65rem 0.9rem;
-  background:#0b1b3a;
-  border:1px solid rgba(96,165,250,.75);
+  background:#141519;
+  border:1px solid rgba(200,16,46,.75);
   border-radius:12px;
   color:#FFFFFF;
   font-size:0.8rem;
@@ -462,8 +462,8 @@ html, body{
   font-weight:600;
 }
 .offline-action-notice.syncing{
-  background:#0b1b3a;
-  border-color:rgba(96,165,250,.75);
+  background:#141519;
+  border-color:rgba(138,141,147,.75);
 }
 
 /* Lift toast above mobile bottom bar on phones */
@@ -489,7 +489,7 @@ html.pwa-standalone table td{
 /* ---------- Respect prefers-color-scheme ---------- */
 @media (prefers-color-scheme: light){
   .pwa-install-banner{
-    border-color:#1e3a8a;
+    border-color:rgba(200,16,46,.7);
   }
 }
 

@@ -11,7 +11,7 @@
  *   - POST/PUT/PATCH/DELETE and /api/auth/*: Network-only (never cached)
  */
 
-const CACHE_VERSION = "vigilant-ai-v2";
+const CACHE_VERSION = "vigilant-ai-v3";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const API_CACHE = `${CACHE_VERSION}-api`;
