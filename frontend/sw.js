@@ -1,8 +1,8 @@
 /* sw.js — VIGILANT AI Progressive Web App Service Worker
  * Versioned caches:
- *   - vigilant-ai-v4-shell   (precached HTML, CSS, JS, vendor Chart.js, icons, offline.html)
- *   - vigilant-ai-v4-runtime (cache-first external CDN assets e.g. Font Awesome)
- *   - vigilant-ai-v4-api     (network-first GET /api/* fallback; NEVER /api/auth/* or mutations)
+ *   - vigilant-ai-v5-shell   (precached HTML, CSS, JS, vendor Chart.js, icons, offline.html)
+ *   - vigilant-ai-v5-runtime (cache-first external CDN assets e.g. Font Awesome)
+ *   - vigilant-ai-v5-api     (network-first GET /api/* fallback; NEVER /api/auth/* or mutations)
  *
  * Caching strategies:
  *   - Static assets: Cache-first (falls back to network and stores response)
@@ -11,7 +11,7 @@
  *   - POST/PUT/PATCH/DELETE and /api/auth/*: Network-only (never cached)
  */
 
-const CACHE_VERSION = "vigilant-ai-v4";
+const CACHE_VERSION = "vigilant-ai-v5";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const API_CACHE = `${CACHE_VERSION}-api`;
@@ -33,7 +33,6 @@ const PRECACHE_URLS = [
   "/simulation.html",
   "/settings.html",
   "/offline.html",
-  "/manifest.json",
   "/favicon.svg",
   "/css/style.css",
   "/css/responsive.css",
@@ -216,11 +215,8 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Same-origin static assets & manifest: cache-first
-  if (
-    url.origin === self.location.origin &&
-    (isStaticAsset(url) || url.pathname === "/manifest.json")
-  ) {
+  // Same-origin static assets: cache-first
+  if (url.origin === self.location.origin && isStaticAsset(url)) {
     event.respondWith(cacheFirst(request, SHELL_CACHE));
     return;
   }
