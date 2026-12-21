@@ -508,3 +508,86 @@ html.pwa-standalone table td{
     animation:none;
   }
 }
+
+/* ---------- App Launch Splash Screen (1.2s min on open -> Login) ---------- */
+@keyframes splashSpin{
+  to{transform:rotate(360deg)}
+}
+@keyframes splashPulse{
+  0%, 100%{box-shadow:0 0 0 0 rgba(200,16,46,.35), 0 12px 32px rgba(0,0,0,.75)}
+  50%{box-shadow:0 0 0 14px rgba(200,16,46,0), 0 16px 40px rgba(0,0,0,.85)}
+}
+@keyframes splashFadeUp{
+  from{opacity:0; transform:translateY(10px) scale(.96)}
+  to{opacity:1; transform:translateY(0) scale(1)}
+}
+.pwa-splash{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1.1rem;
+  background:radial-gradient(circle at center, rgba(200,16,46,.12) 0%, #0B0B0C 58%);
+  padding:max(24px, env(safe-area-inset-top, 0px)) 24px max(24px, env(safe-area-inset-bottom, 0px));
+  transition:opacity .35s ease, visibility .35s ease;
+}
+.pwa-splash.hide{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+.pwa-splash-logo{
+  width:104px;
+  height:104px;
+  border-radius:24px;
+  overflow:hidden;
+  border:1.5px solid rgba(138,141,147,.38);
+  background:#0B0B0C;
+  animation:splashFadeUp .4s ease-out both, splashPulse 1.8s ease-in-out infinite;
+}
+.pwa-splash-logo img{
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:cover;
+}
+.pwa-splash-title{
+  font-size:1.35rem;
+  font-weight:800;
+  letter-spacing:.12em;
+  color:#FFFFFF;
+  text-align:center;
+  animation:splashFadeUp .45s ease-out .06s both;
+}
+.pwa-splash-sub{
+  font-size:0.75rem;
+  font-weight:500;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--smoke);
+  margin-top:-0.75rem;
+  text-align:center;
+  animation:splashFadeUp .45s ease-out .12s both;
+}
+.pwa-splash-spinner{
+  width:34px;
+  height:34px;
+  margin-top:0.5rem;
+  border-radius:50%;
+  border:3px solid rgba(138,141,147,.26);
+  border-top-color:var(--cherry);
+  animation:splashSpin .75s linear infinite;
+}
+.pwa-splash-note{
+  font-size:0.72rem;
+  color:rgba(255,255,255,.55);
+  letter-spacing:.04em;
+}
+@media (prefers-reduced-motion: reduce){
+  .pwa-splash-spinner{
+    animation:splashSpin .9s linear infinite !important;
+  }
+}

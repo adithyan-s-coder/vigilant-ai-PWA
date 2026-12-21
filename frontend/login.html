@@ -18,10 +18,31 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=33">
 <link rel="stylesheet" href="css/style.css?v=37">
 <link rel="stylesheet" href="css/responsive.css?v=36">
-<link rel="stylesheet" href="css/pwa.css?v=1">
+<link rel="stylesheet" href="css/pwa.css?v=2">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css?v=30">
 </head>
-<body>
+<body style="background:#0B0B0C">
+<div id="pwa-splash" class="pwa-splash" role="status" aria-live="polite" aria-label="Loading VIGILANT AI">
+  <div class="pwa-splash-logo">
+    <img src="/icons/vigilant-logo-192.png" alt="VIGILANT AI" width="104" height="104">
+  </div>
+  <div class="pwa-splash-title">VIGILANT AI</div>
+  <div class="pwa-splash-sub">Predictive Maintenance Platform</div>
+  <div class="pwa-splash-spinner" aria-hidden="true"></div>
+  <div class="pwa-splash-note">Loading...</div>
+</div>
+<script>
+  (function(){
+    var splashEl = document.getElementById("pwa-splash");
+    var minDelay = new Promise(function(resolve){ setTimeout(resolve, 1200); });
+    window.__splashPromise = minDelay;
+    minDelay.then(function(){
+      if (!splashEl) return;
+      splashEl.classList.add("hide");
+      setTimeout(function(){ if (splashEl && splashEl.parentNode) splashEl.remove(); }, 400);
+    });
+  })();
+</script>
 <div class="login-wrap">
   <div class="login-card">
     <div class="login-brand-row">
@@ -113,8 +134,8 @@
     </div>
   </div>
 </div>
-<script src="js/pwa.js?v=4"></script><script src="js/api.js?v=31"></script>
-<script src="js/auth.js?v=37"></script>
+<script src="js/pwa.js?v=4"></script><script src="js/api.js?v=32"></script>
+<script src="js/auth.js?v=38"></script>
 <script>initLoginPage();</script>
 </body>
 </html>

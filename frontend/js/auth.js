@@ -23,7 +23,15 @@ function initLoginPage(){
   const subtitle = document.getElementById("login-subtitle");
   const errBox = document.getElementById("login-error");
   const okBox = document.getElementById("login-success");
-  if (getToken()){ window.location.href = "dashboard.html"; return; }
+  if (getToken()){
+    const redirect = () => { window.location.href = "dashboard.html"; };
+    if (window.__splashPromise && typeof window.__splashPromise.then === "function"){
+      window.__splashPromise.then(redirect);
+    } else {
+      redirect();
+    }
+    return;
+  }
 
   const eyeClosedSvg = '<svg class="eye-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>';
   const eyeOpenSvg = '<svg class="eye-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8" fill="#C8102E" stroke="#FFFFFF"/><path d="M4 4l16 16"/></svg>';
@@ -522,7 +530,7 @@ function notifyCriticalAlerts(alerts){
 
 async function refreshBellAlerts(){
   try {
-    SHELL_ALERTS_CACHE = await Api.alerts();
+    SHELL_ALERTS_CACHE = await Api.alerts({ silentAuthFail: true });
     notifyCriticalAlerts(SHELL_ALERTS_CACHE);
     const unread = SHELL_ALERTS_CACHE.filter(a => !a.is_read);
     const dot = document.getElementById("alert-dot");

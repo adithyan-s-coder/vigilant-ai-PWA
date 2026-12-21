@@ -21,7 +21,7 @@ function clearSession(){
   }
 }
 
-async function apiRequest(path, { method = "GET", body = null, isForm = false } = {}) {
+async function apiRequest(path, { method = "GET", body = null, isForm = false, silentAuthFail = false } = {}) {
   const headers = {};
   const token = getToken();
   if (token) headers["Authorization"] = "Bearer " + token;
@@ -39,9 +39,11 @@ async function apiRequest(path, { method = "GET", body = null, isForm = false } 
   }
 
   if (resp.status === 401 && path !== "/auth/login") {
-    clearSession();
-    if (!window.location.pathname.endsWith("login.html")) {
-      window.location.href = "login.html";
+    if (!silentAuthFail) {
+      clearSession();
+      if (!window.location.pathname.endsWith("login.html")) {
+        window.location.href = "login.html";
+      }
     }
     throw new Error("Session expired. Please log in again.");
   }
@@ -74,7 +76,7 @@ const Api = {
   maintenance: () => apiRequest("/maintenance"),
   createMaintenance: (payload) => apiRequest("/maintenance", { method: "POST", body: payload }),
   updateMaintenance: (id, payload) => apiRequest(`/maintenance/${id}`, { method: "PATCH", body: payload }),
-  alerts: () => apiRequest("/alerts"),
+  alerts: (opts = {}) => apiRequest("/alerts", opts),
   markAlertRead: (id) => apiRequest(`/alerts/${id}/read`, { method: "PATCH" }),
   analytics: () => apiRequest("/analytics"),
   runSimulation: (payload) => apiRequest("/simulation/run", { method: "POST", body: payload }),
