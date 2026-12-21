@@ -13,6 +13,24 @@
   .hero-action{font-size:clamp(1.1rem, 5.2vw, 1.45rem)}
   .page{padding:0.85rem 0.75rem 1rem}
   .skel-grid{grid-template-columns:repeat(2, minmax(0, 1fr))}
+  /* Clean mobile-fitted alert cards */
+  .alert-item{
+    flex-wrap:wrap;
+    align-items:flex-start;
+    gap:10px;
+    padding:12px;
+    border-radius:10px;
+    margin-bottom:10px;
+    border-top:1px solid var(--border);
+    border-right:1px solid var(--border);
+    border-bottom:1px solid var(--border);
+  }
+  .alert-item:last-child{margin-bottom:0}
+  .alert-body{flex:1 1 calc(100% - 22px); min-width:0}
+  .alert-title{font-size:13px; line-height:1.35; overflow-wrap:break-word}
+  .alert-msg{font-size:12px; line-height:1.45; overflow-wrap:break-word}
+  .alert-actions{width:100%; display:flex; justify-content:flex-end; margin-top:2px; padding-left:20px}
+  .alert-actions .btn{min-height:38px; padding:6px 14px; font-size:12px}
 }
 
 /* ---------- 320px+ (Extra-small phones) ---------- */
@@ -21,8 +39,7 @@
   .logo-accent{font-size:clamp(0.6875rem, 3vw, 0.8125rem); letter-spacing:0.16em}
   .btn{min-height:2.75rem}
   .form-control{font-size:0.875rem}
-  .alert-item{flex-wrap:wrap}
-  .alert-item > div{min-width:0; flex:1}
+  .alert-item > div:not(.alert-sev){min-width:0}
 }
 
 /* ---------- 480px+ (Large phones / phablets) ---------- */

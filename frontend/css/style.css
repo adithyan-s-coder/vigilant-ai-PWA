@@ -579,9 +579,12 @@ select.form-control option{background:#0B0B0C; color:#FFFFFF}
 .empty-state h4{color:#FFFFFF; margin-bottom:6px; font-size:14px}
 .empty-state p{color:var(--smoke)}
 
-.alert-item{display:flex; gap:12px; padding:14px; border-bottom:1px solid var(--border)}
+.alert-item{display:flex; align-items:flex-start; gap:12px; padding:14px; border-bottom:1px solid var(--border)}
 .alert-item.unread{background:rgba(138,141,147,.08)}
-.alert-sev{width:8px; height:8px; border-radius:50%; margin-top:5px; flex-shrink:0}
+.alert-sev{width:10px; height:10px; min-width:10px; max-width:10px; flex:0 0 10px; border-radius:50%; margin-top:6px}
+.alert-body{flex:1 1 0; min-width:0}
+.alert-actions{flex:0 0 auto; align-self:center}
+.alert-actions .btn{white-space:nowrap}
 .alert-sev.info{background:var(--smoke)} .alert-sev.warning{background:#FBBF24}
 .alert-sev.high{background:#FF5C77} .alert-sev.critical{background:var(--cherry); box-shadow:0 0 8px var(--cherry)}
 .alert-sev.failure{background:#FF2E4D; box-shadow:0 0 12px #FF2E4D; animation:smokePulse 1.2s infinite}

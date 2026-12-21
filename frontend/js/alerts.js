@@ -56,16 +56,16 @@ function filterAlerts(){
     const meta = alertStageMeta(a.severity);
     return `
     <div class="alert-item ${a.is_read ? '' : 'unread'} ${meta.cls}">
-      <div class="alert-sev ${meta.cls}"></div>
-      <div style="flex:1;min-width:0">
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:3px">
+      <span class="alert-sev ${meta.cls}" aria-hidden="true"></span>
+      <div class="alert-body">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px">
           <span class="pill ${meta.pill}" style="font-size:10px;padding:2px 8px">${meta.label}</span>
           <div class="alert-title">${escHtml(a.title)}</div>
         </div>
         <div class="alert-msg">${escHtml(a.message)}</div>
         <div class="alert-time">${escHtml(a.machine_name || '')} · ${fmtDate(a.created_at)}</div>
       </div>
-      ${!a.is_read ? `<button class="btn btn-secondary btn-sm" onclick="markRead(${a.id})">Mark read</button>` : ''}
+      ${!a.is_read ? `<div class="alert-actions"><button class="btn btn-secondary btn-sm" onclick="markRead(${a.id})">Mark read</button></div>` : ''}
     </div>`;
   }).join("");
 }
