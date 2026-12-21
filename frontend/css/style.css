@@ -23,7 +23,8 @@
 html{
   font-size:16px;
   max-width:100%;
-  overflow-x:hidden;
+  overflow-x:clip;
+  overflow-y:auto;
   -webkit-text-size-adjust:100%;
 }
 body{
@@ -31,7 +32,10 @@ body{
   background:var(--navy-950);
   color:#FFFFFF;
   min-height:100vh; min-height:100dvh; line-height:1.5; font-size:0.875rem;
-  max-width:100%; overflow-x:hidden;
+  max-width:100%;
+  overflow-x:clip;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
   -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
 }
 img, svg, canvas, video{max-width:100%; height:auto}

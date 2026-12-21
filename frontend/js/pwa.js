@@ -69,9 +69,8 @@
 
   /* ---------------- Install button synchronization ---------------- */
   function syncInstallButtons() {
-    const installed = isStandalone();
-    const dismissed = wasRecentlyDismissed();
-    const canOfferInstall = !installed && !dismissed && (Boolean(deferredPrompt) || isIosSafari());
+    // Always show Install App buttons inside the website when not already installed
+    const canOfferInstall = !isStandalone();
     document.querySelectorAll("[data-pwa-install]").forEach((btn) => {
       if (canOfferInstall) {
         btn.hidden = false;
@@ -183,6 +182,48 @@
     document.getElementById("pwa-ios-done").addEventListener("click", close);
   }
 
+  function showGenericInstallModal() {
+    if (document.getElementById("pwa-ios-modal")) return;
+    const isMobile = /android|iphone|ipad|ipod/i.test(window.navigator.userAgent || "");
+    const backdrop = document.createElement("div");
+    backdrop.id = "pwa-ios-modal";
+    backdrop.className = "pwa-modal-backdrop";
+    backdrop.innerHTML = `
+      <div class="pwa-modal" role="dialog" aria-modal="true" aria-labelledby="pwa-gen-title">
+        <div class="pwa-modal-head">
+          <div style="display:flex;align-items:center;gap:10px">
+            <img src="/icons/vigilant-logo-192.png" alt="VIGILANT AI" width="34" height="34" style="border-radius:8px">
+            <div>
+              <div id="pwa-gen-title" style="font-weight:800;font-size:15px">Install VIGILANT AI</div>
+              <div style="font-size:11.5px;color:var(--smoke)">Quick app install</div>
+            </div>
+          </div>
+          <button type="button" class="pwa-install-close" id="pwa-ios-close" aria-label="Close">&times;</button>
+        </div>
+        <ol class="pwa-ios-steps">
+          ${
+            isMobile
+              ? `<li>Tap your browser menu (<strong>⋮</strong>) in the top-right corner.</li>
+                 <li>Tap <strong>Install app</strong> (or <strong>Add to Home screen</strong>).</li>
+                 <li>Confirm <strong>Install</strong> to launch VIGILANT AI full-screen.</li>`
+              : `<li>Look for the <strong>Install icon</strong> in the right side of the address bar (or open menu <strong>⋮</strong>).</li>
+                 <li>Click <strong>Install VIGILANT AI</strong>.</li>
+                 <li>Launch it anytime from your desktop or app launcher.</li>`
+          }
+        </ol>
+        <button type="button" class="btn btn-primary btn-block" id="pwa-ios-done">Got it</button>
+      </div>
+    `;
+    document.body.appendChild(backdrop);
+
+    const close = () => backdrop.remove();
+    backdrop.addEventListener("click", (e) => {
+      if (e.target === backdrop) close();
+    });
+    document.getElementById("pwa-ios-close").addEventListener("click", close);
+    document.getElementById("pwa-ios-done").addEventListener("click", close);
+  }
+
   async function promptInstall() {
     if (isStandalone()) {
       toast("VIGILANT AI is already installed as an app.");
@@ -209,8 +250,8 @@
       showIosGuideModal();
       return { outcome: "ios-guide" };
     }
-    toast("Use your browser menu to install or add this app to your home screen.");
-    return { outcome: "unavailable" };
+    showGenericInstallModal();
+    return { outcome: "guide" };
   }
 
   /* ---------------- Service Worker Update Banner ---------------- */

@@ -16,9 +16,9 @@
 <link rel="apple-touch-icon" sizes="180x180" href="/icons/vigilant-logo-180.png">
 <link rel="icon" type="image/png" sizes="96x96" href="/icons/vigilant-logo-96.png">
 <link rel="icon" type="image/svg+xml" href="favicon.svg?v=33">
-<link rel="stylesheet" href="css/style.css?v=38">
+<link rel="stylesheet" href="css/style.css?v=39">
 <link rel="stylesheet" href="css/responsive.css?v=37">
-<link rel="stylesheet" href="css/pwa.css?v=2">
+<link rel="stylesheet" href="css/pwa.css?v=3">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css?v=30">
 </head>
 <body style="background:#0B0B0C">
@@ -29,7 +29,6 @@
   <div class="pwa-splash-title">VIGILANT AI</div>
   <div class="pwa-splash-sub">Predictive Maintenance Platform</div>
   <div class="pwa-splash-spinner" aria-hidden="true"></div>
-  <div class="pwa-splash-note">Loading...</div>
 </div>
 <script>
   (function(){
@@ -129,12 +128,17 @@
       </div>
     </form>
 
+    <div class="pwa-login-install-wrap">
+      <button type="button" class="pwa-login-install-btn" data-pwa-install>
+        <i class="fa-solid fa-download"></i> Install App
+      </button>
+    </div>
     <div class="login-footer-note">
       Authorized operations access · All predictions and costs are estimates.
     </div>
   </div>
 </div>
-<script src="js/pwa.js?v=4"></script><script src="js/api.js?v=32"></script>
+<script src="js/pwa.js?v=5"></script><script src="js/api.js?v=32"></script>
 <script src="js/auth.js?v=38"></script>
 <script>initLoginPage();</script>
 </body>
