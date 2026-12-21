@@ -6,11 +6,15 @@ Run with (from inside backend/):
 """
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 import os
 import sys
 import logging
+import mimetypes
+
+mimetypes.add_type("application/javascript", ".js")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 _BACKEND_DIR = os.path.dirname(os.path.abspath(__file__))
 if _BACKEND_DIR not in sys.path:
@@ -41,18 +45,73 @@ app.add_middleware(
 
 
 @app.middleware("http")
-async def disable_static_cache(request: Request, call_next):
+async def static_cache_headers(request: Request, call_next):
     response = await call_next(request)
-    if not request.url.path.startswith("/api/"):
-        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
-        response.headers["Pragma"] = "no-cache"
+    path = request.url.path
+    if not path.startswith("/api/"):
+        if path == "/sw.js":
+            # Explicit MIME type (guards against Windows registry returning text/plain)
+            # and never cache the Service Worker script so deploys update immediately.
+            response.headers["Content-Type"] = "application/javascript; charset=utf-8"
+            response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+            response.headers["Pragma"] = "no-cache"
+            response.headers["Service-Worker-Allowed"] = "/"
+        elif path == "/manifest.json":
+            response.headers["Content-Type"] = "application/manifest+json; charset=utf-8"
+            response.headers["Cache-Control"] = "public, max-age=300"
+        elif path.startswith("/icons/"):
+            response.headers["Cache-Control"] = "public, max-age=86400"
+        elif path.endswith((".css", ".js", ".svg", ".png", ".jpg", ".woff2")):
+            # Assets use ?v= query strings for cache-busting, so cache them cleanly.
+            response.headers["Cache-Control"] = "public, max-age=3600"
+        else:
+            response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+            response.headers["Pragma"] = "no-cache"
     return response
 
 
 @app.on_event("startup")
 def on_startup():
-    Base.metadata.create_all(bind=engine)
-    logger.info("Database tables ensured.")
+    try:
+        if os.getenv("VERCEL"):
+            # Fast single-query check avoids running 10+ DDL checks on every cold start
+            # once the cloud database is already initialized and seeded.
+            from database import SessionLocal
+            try:
+                db = SessionLocal()
+                try:
+                    has_asset = db.query(models.Asset.id).first() is not None
+                    if has_asset:
+                        logger.info("Database already initialized; skipping startup DDL.")
+                        return
+                    has_user = db.query(models.User.id).first() is not None
+                finally:
+                    db.close()
+                if not has_user and not has_asset:
+                    import seed as seed_mod
+                    seed_mod.seed(create_demo_user=False)
+                    logger.info("Demo assets seeded on empty Vercel DB (no demo user created).")
+                return
+            except Exception:
+                # Tables probably don't exist yet — fall through to create_all + seed.
+                pass
+
+        Base.metadata.create_all(bind=engine)
+        logger.info("Database tables ensured.")
+        if os.getenv("VERCEL"):
+            from database import SessionLocal
+            db = SessionLocal()
+            try:
+                has_user = db.query(models.User.id).first() is not None
+                has_asset = db.query(models.Asset.id).first() is not None
+            finally:
+                db.close()
+            if not has_user and not has_asset:
+                import seed as seed_mod
+                seed_mod.seed(create_demo_user=False)
+                logger.info("Demo assets seeded on empty Vercel DB (no demo user created).")
+    except Exception:
+        logger.exception("Database initialization failed during startup.")
 
 
 # Never leak raw stack traces to the client (spec section 45).
@@ -81,6 +140,11 @@ app.include_router(settings.router)
 @app.get("/api/health")
 def health_check():
     return {"status": "ok", "service": "vigilant-ai-engine"}
+
+
+@app.get("/", include_in_schema=False)
+def root_redirect():
+    return RedirectResponse(url="/login.html")
 
 
 # Serve the plain HTML/CSS/JS frontend directly from FastAPI so the whole

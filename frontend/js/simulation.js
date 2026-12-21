@@ -1,11 +1,23 @@
 const SCENARIOS = ["Healthy", "Temporary Anomaly", "Gradual Deterioration", "Rapid Deterioration", "Near Failure"];
 
+function syncSimOfflineState(){
+  const offline = !navigator.onLine;
+  const notice = document.getElementById("sim-offline-notice");
+  const btn = document.getElementById("run-sim-btn");
+  if (notice) notice.style.display = offline ? "flex" : "none";
+  if (btn && !btn.dataset.busy) btn.disabled = offline;
+}
+
 async function initSimulationPage(){
   const el = document.getElementById("page-content");
   el.innerHTML = loadingHtml("Loading machines...");
   try {
     const assets = await Api.assets();
     el.innerHTML = `
+      <div id="sim-offline-notice" class="offline-action-notice" style="display:none" role="alert">
+        <i class="fa-solid fa-wifi"></i>
+        <span>You are offline — simulation runs are disabled until your connection returns.</span>
+      </div>
       <div class="card mb-16">
         <div class="card-title">Run a Simulation</div>
         <div class="grid grid-4">
@@ -31,6 +43,11 @@ async function initSimulationPage(){
       <div id="sim-results"></div>
     `;
     document.getElementById("run-sim-btn").addEventListener("click", runSim);
+    window.removeEventListener("online", syncSimOfflineState);
+    window.removeEventListener("offline", syncSimOfflineState);
+    window.addEventListener("online", syncSimOfflineState);
+    window.addEventListener("offline", syncSimOfflineState);
+    syncSimOfflineState();
   } catch (err) {
     el.innerHTML = emptyHtml("Couldn't load simulation page", err.message);
   }
@@ -39,12 +56,18 @@ async function initSimulationPage(){
 async function runSim(){
   const btn = document.getElementById("run-sim-btn");
   const resultsEl = document.getElementById("sim-results");
+  if (!navigator.onLine){
+    resultsEl.innerHTML = `<div class="err-box" style="display:block">You are offline — simulation runs require an active connection.</div>`;
+    syncSimOfflineState();
+    return;
+  }
   const payload = {
     machine_id: document.getElementById("sim-machine").value,
     scenario: document.getElementById("sim-scenario").value,
     duration_hours: parseInt(document.getElementById("sim-duration").value, 10) || 48,
     severity: document.getElementById("sim-severity").value,
   };
+  btn.dataset.busy = "1";
   btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Running simulation...`;
   resultsEl.innerHTML = loadingHtml("Running simulation and recalculating predictions...");
   try {
@@ -56,7 +79,9 @@ async function runSim(){
   } catch (err) {
     resultsEl.innerHTML = emptyHtml("Simulation failed", err.message);
   } finally {
-    btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-flask"></i> Run Simulation`;
+    delete btn.dataset.busy;
+    btn.innerHTML = `<i class="fa-solid fa-flask"></i> Run Simulation`;
+    syncSimOfflineState();
   }
 }
 

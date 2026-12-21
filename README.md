@@ -258,4 +258,38 @@ Every engine is intentionally transparent and statistical — **no black-box cla
 
 ---
 
+## 11. Progressive Web App (PWA)
+
+VIGILANT-AI works as an installable, standalone Progressive Web App (mobile-first below `768px` with a fixed bottom navigation bar and **More** bottom sheet; desktop keeps the full left sidebar layout unchanged).
+
+### Installing the App
+- **Android (Chrome / Edge):** Open the deployed HTTPS URL (or `http://localhost:8000` locally), tap the **"Install App"** button in the bottom banner (or browser menu `⋮` → **Install app**). Launch from your home screen for full-screen standalone mode and long-press app shortcuts (**Home**, **Assets**, **Windows**, **Alerts**).
+- **iOS / iPadOS (Safari):** Open the URL in Safari, tap the **Share** button, then tap **Add to Home Screen** → **Add** (a dismissible hint appears automatically on iOS Safari).
+- **Desktop (Chrome / Edge):** Click the install icon in the address bar or **"Install App"** in the sidebar footer / Account popover.
+
+### Offline Support & Queued Actions
+- **App shell precaching:** All 13 HTML pages, CSS (`style.css`, `responsive.css`, `pwa.css`), JS (including local `js/vendor/chart.umd.min.js` so charts work offline), icons, and `offline.html` are precached in `vigilant-ai-v2-shell` via [frontend/sw.js](frontend/sw.js).
+- **Caching strategies:** Cache-first for static assets; network-first with cache fallback for `GET /api/*` (strictly **never** caching `/api/auth/*`, JWT tokens, or `POST`/`PUT`/`PATCH`/`DELETE` requests); navigation fallback to `/offline.html`.
+- **Logout safety:** Logging out immediately clears cached API data (`CLEAR_API_CACHE`) and the IndexedDB offline queue.
+- **Offline-safe actions:** CSV upload and simulation runs are disabled with a `"You are offline"` notice while disconnected. Offline maintenance-scheduling requests are queued in **IndexedDB** (`vigilant_ai_offline` → `maintenance_queue`) and automatically synced with a `"Syncing..."` status when connectivity returns.
+
+### How to Test Offline Mode
+1. Visit the app once while online so the Service Worker installs and caches the app shell.
+2. Open Chrome DevTools → **Application** → **Service Workers** and confirm `sw.js` is **activated and is running** (also inspect **Manifest** and **Cache Storage**).
+3. In DevTools → **Network**, switch throttling to **Offline** (or toggle the **Offline** checkbox under Service Workers).
+4. Verify the **"Offline - showing last saved data"** banner appears, cached pages/charts still render, uncached navigations show `/offline.html`, CSV upload & simulation are disabled, and a maintenance schedule queues under **Pending Sync**.
+5. Switch back to **Online** and confirm queued maintenance requests show `"Syncing..."` and save to the server.
+
+### How to Bump the Cache Version (Trigger Update Flow)
+Whenever you update HTML, CSS, or JS files:
+1. Open [frontend/sw.js](frontend/sw.js) and increment `CACHE_VERSION` (for example, `"vigilant-ai-v2"` → `"vigilant-ai-v3"`).
+2. Deploy or refresh the app. The browser detects the waiting Service Worker (`Service-Worker-Allowed: /` + `Cache-Control: no-cache, no-store, must-revalidate` served by FastAPI), shows the **"Update available - Refresh"** toast, and deletes old caches automatically when activated.
+
+### Deploying Over HTTPS
+PWAs (Service Workers and install prompts) require HTTPS in production (`http://localhost` is treated as secure for local testing).
+- **Vercel (recommended for this repo):** Push your repository to Vercel — [pyproject.toml](pyproject.toml) configures `[tool.vercel] entrypoint = "backend.main:app"`, which automatically serves both `/api/*` and `/frontend` on one HTTPS origin with proper MIME types and `Service-Worker-Allowed: /`.
+- **Other hosts (Render / Railway / Nginx):** Run `uvicorn backend.main:app --host 0.0.0.0 --port 8000` behind a TLS reverse proxy (HTTPS) and ensure `/sw.js` is **not** cached by your CDN (`no-cache, no-store, must-revalidate`) and includes `Service-Worker-Allowed: /`.
+
+---
+
 *All predictions, critical times, intervention windows, and cost comparisons shown in this application are estimates based on available data and configured assumptions — never guarantees.*

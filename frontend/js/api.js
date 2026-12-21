@@ -13,6 +13,12 @@ function setSession(token, user){
 function clearSession(){
   localStorage.removeItem("lsm_token");
   localStorage.removeItem("lsm_user");
+  if (window.VigilantPWA && typeof window.VigilantPWA.clearApiCache === "function") {
+    window.VigilantPWA.clearApiCache();
+  }
+  if (window.OfflineQueue && typeof window.OfflineQueue.clearAll === "function") {
+    window.OfflineQueue.clearAll();
+  }
 }
 
 async function apiRequest(path, { method = "GET", body = null, isForm = false } = {}) {

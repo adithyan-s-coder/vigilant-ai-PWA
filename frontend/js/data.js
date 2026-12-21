@@ -1,11 +1,27 @@
+function syncDataOfflineState(){
+  const offline = !navigator.onLine;
+  const notice = document.getElementById("data-offline-notice");
+  const fileInput = document.getElementById("csv-file");
+  const btn = document.getElementById("upload-btn");
+  if (notice){
+    notice.style.display = offline ? "flex" : "none";
+  }
+  if (fileInput) fileInput.disabled = offline;
+  if (btn && !btn.dataset.busy) btn.disabled = offline;
+}
+
 function initDataPage(){
   const el = document.getElementById("page-content");
   el.innerHTML = `
+    <div id="data-offline-notice" class="offline-action-notice" style="display:none" role="alert">
+      <i class="fa-solid fa-wifi"></i>
+      <span>You are offline — CSV upload is disabled until your connection returns.</span>
+    </div>
     <div class="grid grid-2">
       <div class="card">
         <div class="card-title">Upload Sensor CSV</div>
         <div class="section-sub">Upload historical or new sensor readings for processing. Required columns:</div>
-        <div class="card" style="background:var(--navy-800);font-family:monospace;font-size:12px;margin-bottom:16px;overflow-x:auto;white-space:nowrap">
+        <div class="card csv-cols-box">
           timestamp, machine_id, temperature, vibration, current, load, operating_hours
         </div>
         <div class="form-group">
@@ -31,18 +47,29 @@ function initDataPage(){
     </div>
   `;
   document.getElementById("upload-btn").addEventListener("click", handleUpload);
+  window.removeEventListener("online", syncDataOfflineState);
+  window.removeEventListener("offline", syncDataOfflineState);
+  window.addEventListener("online", syncDataOfflineState);
+  window.addEventListener("offline", syncDataOfflineState);
+  syncDataOfflineState();
 }
 
 async function handleUpload(){
   const fileInput = document.getElementById("csv-file");
   const statusEl = document.getElementById("upload-status");
   const btn = document.getElementById("upload-btn");
+  if (!navigator.onLine){
+    statusEl.innerHTML = `<div class="err-box" style="display:block">You are offline — CSV upload requires an active connection.</div>`;
+    syncDataOfflineState();
+    return;
+  }
   if (!fileInput.files.length){
     statusEl.innerHTML = `<div class="err-box" style="display:block">Please choose a CSV file first.</div>`;
     return;
   }
   const formData = new FormData();
   formData.append("file", fileInput.files[0]);
+  btn.dataset.busy = "1";
   btn.disabled = true; btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Processing...`;
   statusEl.innerHTML = loadingHtml("Processing sensor data...");
   try {
@@ -59,6 +86,8 @@ async function handleUpload(){
   } catch (err) {
     statusEl.innerHTML = `<div class="err-box" style="display:block">${err.message}</div>`;
   } finally {
-    btn.disabled = false; btn.innerHTML = `<i class="fa-solid fa-upload"></i> Upload &amp; Process`;
+    delete btn.dataset.busy;
+    btn.innerHTML = `<i class="fa-solid fa-upload"></i> Upload &amp; Process`;
+    syncDataOfflineState();
   }
 }

@@ -111,9 +111,19 @@ function initLoginPage(){
       regBtn.disabled = true;
       regBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> <span class="btn-label">Creating account...</span>';
       try {
-        const data = await Api.register(name, email, password);
-        setSession(data.access_token, { name: data.user_name, email: data.user_email });
-        setTimeout(() => { window.location.href = "dashboard.html"; }, 420);
+        await Api.register(name, email, password);
+        clearSession();
+        switchAuthMode("login");
+        const loginEmail = document.getElementById("email");
+        const loginPw = document.getElementById("password");
+        if (loginEmail) loginEmail.value = email;
+        if (loginPw) loginPw.value = "";
+        okBox.textContent = "Account created successfully! Please sign in with your new email and password.";
+        okBox.style.display = "block";
+        registerForm.reset();
+        regBtn.disabled = false;
+        regBtn.innerHTML = '<span class="btn-label">Create Account</span>';
+        regBtn.classList.remove("signin-anim");
       } catch (err) {
         errBox.textContent = err.message || "Could not create account.";
         errBox.style.display = "block";
@@ -209,6 +219,7 @@ function renderShell(activeHref, pageTitle){
   const initials = (user.name || "U").split(" ").map(s=>s[0]).slice(0,2).join("").toUpperCase();
 
   document.getElementById("app-shell").innerHTML = `
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
     <aside class="sidebar" id="sidebar">
       <div class="brand">
         <div class="brand-title">
@@ -224,6 +235,9 @@ function renderShell(activeHref, pageTitle){
           </a>`).join("")}
       </nav>
       <div class="sidebar-footer">
+        <button type="button" class="pwa-sidebar-install" data-pwa-install hidden style="display:none">
+          <i class="fa-solid fa-download"></i> Install App
+        </button>
         <div class="user-chip">
           <div class="avatar" id="shell-avatar">${escHtml(initials)}</div>
           <div>
@@ -236,7 +250,7 @@ function renderShell(activeHref, pageTitle){
     </aside>
     <div class="main">
       <div class="topbar">
-        <div style="display:flex;align-items:center;gap:12px">
+        <div class="topbar-left">
           <button class="menu-toggle" id="menu-toggle" aria-label="Toggle menu"><i class="fa-solid fa-bars"></i></button>
           <h1>${escHtml(pageTitle)}</h1>
         </div>
@@ -258,7 +272,7 @@ function renderShell(activeHref, pageTitle){
             <div id="bell-popover-body"><div style="font-size:12px;color:var(--text-muted)">Loading alerts...</div></div>
           </div>
 
-          <div class="top-popover" id="account-popover" style="width:240px">
+          <div class="top-popover top-popover-sm" id="account-popover">
             <div class="top-popover-head">
               <span>Account</span>
             </div>
@@ -267,12 +281,74 @@ function renderShell(activeHref, pageTitle){
               <div style="font-size:11.5px;color:var(--text-muted)">${escHtml(user.email)}</div>
             </div>
             <a href="settings.html" class="popover-link"><span><i class="fa-solid fa-gear"></i> Settings</span><i class="fa-solid fa-chevron-right" style="font-size:11px"></i></a>
+            <button type="button" class="popover-link" data-pwa-install hidden style="display:none"><span><i class="fa-solid fa-download"></i> Install App</span><i class="fa-solid fa-chevron-right" style="font-size:11px"></i></button>
             <button type="button" class="popover-link" id="acct-pop-logout"><span><i class="fa-solid fa-right-from-bracket"></i> Log out</span></button>
           </div>
         </div>
       </div>
       <div class="page" id="page-content"></div>
     </div>
+    <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Quick navigation">
+      <a href="dashboard.html" class="${activeHref === 'dashboard.html' ? 'active' : ''}">
+        <i class="fa-solid fa-gauge-high"></i>
+        <span>Home</span>
+      </a>
+      <a href="assets.html" class="${activeHref === 'assets.html' ? 'active' : ''}">
+        <i class="fa-solid fa-server"></i>
+        <span>Assets</span>
+      </a>
+      <a href="intervention-windows.html" class="${activeHref === 'intervention-windows.html' ? 'active' : ''}">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>Windows</span>
+      </a>
+      <a href="alerts.html" class="${activeHref === 'alerts.html' ? 'active' : ''}">
+        <i class="fa-solid fa-bell"></i>
+        <span class="bnav-badge" id="bnav-alert-badge" style="display:none">0</span>
+        <span>Alerts</span>
+      </a>
+      <button type="button" id="bnav-more-btn" aria-label="More navigation" aria-expanded="false" aria-controls="more-sheet">
+        <i class="fa-solid fa-ellipsis"></i>
+        <span>More</span>
+      </button>
+    </nav>
+    <div class="bottom-sheet-backdrop" id="more-sheet-backdrop"></div>
+    <section class="bottom-sheet" id="more-sheet" role="dialog" aria-modal="true" aria-label="More menu">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div>
+          <div class="sheet-title">More</div>
+          <div style="font-size:11.5px;color:var(--smoke)">${escHtml(user.name)} · ${escHtml(user.email)}</div>
+        </div>
+        <button type="button" class="pwa-install-close" id="more-sheet-close" aria-label="Close menu">&times;</button>
+      </div>
+      <div class="sheet-list">
+        <a href="data.html" class="sheet-item ${activeHref === 'data.html' ? 'active' : ''}">
+          <i class="fa-solid fa-upload sheet-ico"></i><span>Data Upload</span><i class="fa-solid fa-chevron-right sheet-chev"></i>
+        </a>
+        <a href="predictions.html" class="sheet-item ${activeHref === 'predictions.html' ? 'active' : ''}">
+          <i class="fa-solid fa-chart-line sheet-ico"></i><span>Predictions</span><i class="fa-solid fa-chevron-right sheet-chev"></i>
+        </a>
+        <a href="maintenance.html" class="sheet-item ${activeHref === 'maintenance.html' ? 'active' : ''}">
+          <i class="fa-solid fa-screwdriver-wrench sheet-ico"></i><span>Maintenance</span><i class="fa-solid fa-chevron-right sheet-chev"></i>
+        </a>
+        <a href="analytics.html" class="sheet-item ${activeHref === 'analytics.html' ? 'active' : ''}">
+          <i class="fa-solid fa-chart-pie sheet-ico"></i><span>Analytics</span><i class="fa-solid fa-chevron-right sheet-chev"></i>
+        </a>
+        <a href="simulation.html" class="sheet-item ${activeHref === 'simulation.html' ? 'active' : ''}">
+          <i class="fa-solid fa-flask sheet-ico"></i><span>Simulation</span><i class="fa-solid fa-chevron-right sheet-chev"></i>
+        </a>
+        <a href="settings.html" class="sheet-item ${activeHref === 'settings.html' ? 'active' : ''}">
+          <i class="fa-solid fa-gear sheet-ico"></i><span>Settings</span><i class="fa-solid fa-chevron-right sheet-chev"></i>
+        </a>
+        <button type="button" class="sheet-item" data-pwa-install hidden style="display:none">
+          <i class="fa-solid fa-download sheet-ico"></i><span>Install App</span><i class="fa-solid fa-chevron-right sheet-chev"></i>
+        </button>
+        <div class="sheet-divider"></div>
+        <button type="button" class="sheet-item danger" id="sheet-logout-btn">
+          <i class="fa-solid fa-right-from-bracket sheet-ico"></i><span>Log out</span>
+        </button>
+      </div>
+    </section>
   `;
 
   const doLogout = () => {
@@ -281,10 +357,49 @@ function renderShell(activeHref, pageTitle){
   };
   document.getElementById("logout-btn").addEventListener("click", doLogout);
   document.getElementById("acct-pop-logout").addEventListener("click", doLogout);
+  const sheetLogoutBtn = document.getElementById("sheet-logout-btn");
+  if (sheetLogoutBtn) sheetLogoutBtn.addEventListener("click", doLogout);
 
+  const sidebar = document.getElementById("sidebar");
+  const backdrop = document.getElementById("sidebar-backdrop");
   const toggle = document.getElementById("menu-toggle");
+  function setDrawer(open){
+    if (!sidebar) return;
+    sidebar.classList.toggle("open", open);
+    if (backdrop) backdrop.classList.toggle("open", open);
+  }
   if (toggle){
-    toggle.addEventListener("click", () => document.getElementById("sidebar").classList.toggle("open"));
+    toggle.addEventListener("click", () => setDrawer(!sidebar.classList.contains("open")));
+  }
+  const moreSheet = document.getElementById("more-sheet");
+  const moreBackdrop = document.getElementById("more-sheet-backdrop");
+  const moreClose = document.getElementById("more-sheet-close");
+  const bnavMore = document.getElementById("bnav-more-btn");
+  function setMoreSheet(open){
+    if (!moreSheet || !moreBackdrop) return;
+    moreSheet.classList.toggle("open", open);
+    moreBackdrop.classList.toggle("open", open);
+    if (bnavMore){
+      bnavMore.setAttribute("aria-expanded", String(open));
+      bnavMore.classList.toggle("active", open);
+    }
+  }
+  if (bnavMore){
+    bnavMore.addEventListener("click", () => setMoreSheet(!moreSheet.classList.contains("open")));
+  }
+  if (moreBackdrop) moreBackdrop.addEventListener("click", () => setMoreSheet(false));
+  if (moreClose) moreClose.addEventListener("click", () => setMoreSheet(false));
+  if (moreSheet){
+    moreSheet.querySelectorAll("a.sheet-item").forEach(a => a.addEventListener("click", () => setMoreSheet(false)));
+  }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") setMoreSheet(false);
+  });
+  if (backdrop){
+    backdrop.addEventListener("click", () => setDrawer(false));
+  }
+  if (sidebar){
+    sidebar.querySelectorAll(".nav a").forEach(a => a.addEventListener("click", () => setDrawer(false)));
   }
 
   const bellBtn = document.getElementById("bell-btn");
@@ -334,6 +449,9 @@ function renderShell(activeHref, pageTitle){
   });
 
   initDesktopNotifications();
+  if (window.VigilantPWA && typeof window.VigilantPWA.syncInstallButtons === "function"){
+    window.VigilantPWA.syncInstallButtons();
+  }
   refreshBellAlerts();
   if (!window.__lsmAlertPoll){
     window.__lsmAlertPoll = setInterval(refreshBellAlerts, 20000);
@@ -342,8 +460,10 @@ function renderShell(activeHref, pageTitle){
 
 let SW_REG = null;
 function initDesktopNotifications(){
-  if ("serviceWorker" in navigator){
-    navigator.serviceWorker.register("sw.js").then(reg => { SW_REG = reg; }).catch(() => {});
+  if (window.VigilantPWA && typeof window.VigilantPWA.getRegistration === "function"){
+    window.VigilantPWA.getRegistration().then(reg => { if (reg) SW_REG = reg; }).catch(() => {});
+  } else if ("serviceWorker" in navigator){
+    navigator.serviceWorker.register("/sw.js", { scope: "/" }).then(reg => { SW_REG = reg; }).catch(() => {});
   }
   renderDesktopAlertControl();
 }
@@ -379,13 +499,13 @@ function notifyCriticalAlerts(alerts){
   let changed = false;
 
   for (const a of (alerts || [])){
-    if (a.severity === "Critical" && !a.is_read && !seenSet.has(a.id)){
+    if (["Failure", "Critical", "High"].includes(a.severity) && !a.is_read && !seenSet.has(a.id)){
       seenSet.add(a.id);
       changed = true;
-      const title = a.title || "CRITICAL Machine Alert";
+      const title = a.title || (a.severity === "Failure" ? "MACHINE FAILED" : "CRITICAL Machine Alert");
       const opts = {
-        body: a.message || "Machine entered CRITICAL stage. Open alerts to review.",
-        tag: `lsm-critical-${a.id}`,
+        body: a.message || "Machine requires attention. Open alerts to review.",
+        tag: `lsm-${(a.severity || "alert").toLowerCase()}-${a.id}`,
         data: { url: "/alerts.html" },
       };
       if (SW_REG && SW_REG.showNotification){
@@ -407,6 +527,15 @@ async function refreshBellAlerts(){
     const unread = SHELL_ALERTS_CACHE.filter(a => !a.is_read);
     const dot = document.getElementById("alert-dot");
     if (dot) dot.style.display = unread.length > 0 ? "block" : "none";
+    const bnavBadge = document.getElementById("bnav-alert-badge");
+    if (bnavBadge){
+      if (unread.length > 0){
+        bnavBadge.textContent = unread.length > 99 ? "99+" : String(unread.length);
+        bnavBadge.style.display = "inline-block";
+      } else {
+        bnavBadge.style.display = "none";
+      }
+    }
 
     const body = document.getElementById("bell-popover-body");
     if (!body) return;
@@ -447,8 +576,33 @@ function showToast(message, type="success"){
   setTimeout(() => el.remove(), 3200);
 }
 
+function skeletonHtml(msg = "Loading...", variant = "default"){
+  const isDash = variant === "dashboard" || /dashboard/i.test(msg);
+  if (isDash){
+    return `
+      <div class="skel-wrap" aria-busy="true" aria-label="${escHtml(msg)}">
+        <div class="skel-block skel-hero"></div>
+        <div class="skel-grid">
+          <div class="skel-block skel-card"></div>
+          <div class="skel-block skel-card"></div>
+          <div class="skel-block skel-card"></div>
+          <div class="skel-block skel-card"></div>
+        </div>
+        <div class="skel-block skel-hero" style="height:8.5rem"></div>
+      </div>`;
+  }
+  return `
+    <div class="skel-wrap" aria-busy="true" aria-label="${escHtml(msg)}">
+      <div class="skel-block skel-line short"></div>
+      <div class="skel-block skel-row"></div>
+      <div class="skel-block skel-row"></div>
+      <div class="skel-block skel-row"></div>
+      <div class="skel-block skel-row" style="opacity:.7"></div>
+    </div>`;
+}
+
 function loadingHtml(msg){
-  return `<div class="loading-state"><div class="spinner"></div>${msg}</div>`;
+  return skeletonHtml(msg);
 }
 function emptyHtml(title, msg){
   return `<div class="empty-state"><h4>${title}</h4><p>${msg}</p></div>`;
