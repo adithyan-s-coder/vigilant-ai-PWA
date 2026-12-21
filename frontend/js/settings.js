@@ -29,7 +29,7 @@ async function initSettingsPage(){
         <div class="card">
           <div class="card-title">About &amp; Honesty Notice</div>
           <div style="font-size:13px;color:var(--text-secondary);line-height:1.7">
-            <b>VIGILANT AI Engine</b><br>
+            <b>VIGILANT AI</b><br>
             Don't just predict failure. Find the last safe moment to act.<br><br>
             All predictions, critical times, intervention windows, and cost comparisons are
             demonstration estimates derived from available sensor data and configured assumptions — never guarantees.

@@ -102,7 +102,7 @@
     if (mode === "ios") {
       banner.innerHTML = `
         <div class="pwa-install-icon">
-          <img src="/icons/icon-192.png" alt="VIGILANT AI" width="40" height="40">
+          <img src="/icons/vigilant-logo-192.png" alt="VIGILANT AI" width="40" height="40">
         </div>
         <div class="pwa-install-copy">
           <div class="pwa-install-title">Install VIGILANT AI</div>
@@ -115,7 +115,7 @@
     } else {
       banner.innerHTML = `
         <div class="pwa-install-icon">
-          <img src="/icons/icon-192.png" alt="VIGILANT AI" width="44" height="44">
+          <img src="/icons/vigilant-logo-192.png" alt="VIGILANT AI" width="44" height="44">
         </div>
         <div class="pwa-install-copy">
           <div class="pwa-install-title">Install VIGILANT AI</div>
@@ -157,7 +157,7 @@
       <div class="pwa-modal" role="dialog" aria-modal="true" aria-labelledby="pwa-ios-title">
         <div class="pwa-modal-head">
           <div style="display:flex;align-items:center;gap:10px">
-            <img src="/icons/icon-192.png" alt="" width="34" height="34" style="border-radius:8px">
+            <img src="/icons/vigilant-logo-192.png" alt="" width="34" height="34" style="border-radius:8px">
             <div>
               <div id="pwa-ios-title" style="font-weight:800;font-size:15px">Install on iPhone / iPad</div>
               <div style="font-size:11.5px;color:var(--smoke)">Safari quick setup</div>

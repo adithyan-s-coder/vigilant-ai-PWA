@@ -1,8 +1,8 @@
-/* sw.js — VIGILANT-AI Progressive Web App Service Worker
+/* sw.js — VIGILANT AI Progressive Web App Service Worker
  * Versioned caches:
- *   - vigilant-ai-v2-shell   (precached HTML, CSS, JS, vendor Chart.js, icons, offline.html)
- *   - vigilant-ai-v2-runtime (cache-first external CDN assets e.g. Font Awesome)
- *   - vigilant-ai-v2-api     (network-first GET /api/* fallback; NEVER /api/auth/* or mutations)
+ *   - vigilant-ai-v4-shell   (precached HTML, CSS, JS, vendor Chart.js, icons, offline.html)
+ *   - vigilant-ai-v4-runtime (cache-first external CDN assets e.g. Font Awesome)
+ *   - vigilant-ai-v4-api     (network-first GET /api/* fallback; NEVER /api/auth/* or mutations)
  *
  * Caching strategies:
  *   - Static assets: Cache-first (falls back to network and stores response)
@@ -11,7 +11,7 @@
  *   - POST/PUT/PATCH/DELETE and /api/auth/*: Network-only (never cached)
  */
 
-const CACHE_VERSION = "vigilant-ai-v3";
+const CACHE_VERSION = "vigilant-ai-v4";
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 const API_CACHE = `${CACHE_VERSION}-api`;
@@ -54,10 +54,11 @@ const PRECACHE_URLS = [
   "/js/analytics.js",
   "/js/simulation.js",
   "/js/settings.js",
-  "/icons/icon-180.png",
-  "/icons/icon-192.png",
-  "/icons/icon-512.png",
-  "/icons/icon-maskable-512.png",
+  "/icons/vigilant-logo-96.png",
+  "/icons/vigilant-logo-180.png",
+  "/icons/vigilant-logo-192.png",
+  "/icons/vigilant-logo-512.png",
+  "/icons/vigilant-logo-maskable-512.png",
 ];
 
 self.addEventListener("install", (event) => {
@@ -187,8 +188,8 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(request.url);
   if (!url.protocol.startsWith("http")) return;
 
-  // Never intercept or cache the Service Worker script itself
-  if (url.origin === self.location.origin && url.pathname === "/sw.js") {
+  // Never intercept or cache the Service Worker script or manifest itself
+  if (url.origin === self.location.origin && (url.pathname === "/sw.js" || url.pathname === "/manifest.json")) {
     return;
   }
 
@@ -240,13 +241,13 @@ self.addEventListener("push", (event) => {
   try {
     payload = event.data ? event.data.json() : {};
   } catch (e) {
-    payload = { body: event.data ? event.data.text() : "New alert from VIGILANT-AI" };
+    payload = { body: event.data ? event.data.text() : "New alert from VIGILANT AI" };
   }
-  const title = payload.title || "VIGILANT-AI Alert";
+  const title = payload.title || "VIGILANT AI Alert";
   const options = {
     body: payload.body || "A monitored machine requires attention.",
-    icon: payload.icon || "/icons/icon-192.png",
-    badge: payload.badge || "/icons/icon-192.png",
+    icon: payload.icon || "/icons/vigilant-logo-192.png",
+    badge: payload.badge || "/icons/vigilant-logo-192.png",
     tag: payload.tag || "vigilant-alert",
     renotify: true,
     vibrate: [180, 90, 180],

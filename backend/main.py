@@ -58,7 +58,8 @@ async def static_cache_headers(request: Request, call_next):
             response.headers["Service-Worker-Allowed"] = "/"
         elif path == "/manifest.json":
             response.headers["Content-Type"] = "application/manifest+json; charset=utf-8"
-            response.headers["Cache-Control"] = "public, max-age=300"
+            response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+            response.headers["Pragma"] = "no-cache"
         elif path.startswith("/icons/"):
             response.headers["Cache-Control"] = "public, max-age=86400"
         elif path.endswith((".css", ".js", ".svg", ".png", ".jpg", ".woff2")):
